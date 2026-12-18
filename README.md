@@ -2,7 +2,7 @@ I recently beat all the custom maps for Serious Sam Fusion, and after sinking so
 
 Plus, you can completely customize particle colors and render distance, light colors and render distance, and toggle particles or lighting on and off. Just keep in mind that, by default, particles and lights only render at close range. When I left it uncapped, the lag was absolutely brutal. And of course, a voxel mods like this one (https://www.moddb.com/mods/voxel-doom-ii/addons/voxel-doomii-v2-1) would be the perfect companion for this project.
 
-Here is a mod showcase video on my YouTube channel: https://www.youtube.com/embed/npTQo6W-QFA
+Here is a mod showcase video on my YouTube channel: https://www.youtube.com/watch?v=npTQo6W-QFA
 
 The mini mod was tested on UZDoom 5.0.3, but it should also be supported on GZDoom 4.10+. Please note that it uses ZScript.
 
