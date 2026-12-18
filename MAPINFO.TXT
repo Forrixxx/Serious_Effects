@@ -1,0 +1,9 @@
+// ==========================================
+// MADE BY FORRIXXX
+// ==========================================
+
+GameInfo
+{
+    // Register the Serious Effects event handler class to hook into world events
+    AddEventHandlers = "SeriousEffectsHandler"
+}

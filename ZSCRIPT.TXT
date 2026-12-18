@@ -1,0 +1,221 @@
+// ==========================================
+// MADE BY FORRIXXX
+// ==========================================
+
+version "4.10" 
+
+class SeriousEffectsLight : PointLight
+{
+    override void Tick()
+    {
+        if (!target || target.bDestroyed || !target.bSpecial)
+        {
+            Destroy();
+            return;
+        }
+        
+        SetOrigin(target.Pos, false);
+
+        CVar enableLightCVar = CVar.GetCVar("se_enable_light");
+        CVar lightDistCVar = CVar.GetCVar("se_light_dist");
+        CVar lightPowerCVar = CVar.GetCVar("se_light_power");
+		
+        if (!enableLightCVar || !enableLightCVar.GetBool())
+        {
+            args[3] = 0;
+            return;
+        }
+
+        double maxDist = lightDistCVar ? lightDistCVar.GetInt() : 400.0;
+        int power = lightPowerCVar ? lightPowerCVar.GetInt() : 16;
+
+        bool playerNearby = false;
+		
+        for (int i = 0; i < MAXPLAYERS; i++)
+        {
+            if (playeringame[i] && players[i].mo && !players[i].mo.bDestroyed)
+            {
+                if (Distance3D(players[i].mo) < maxDist)
+                {
+                    playerNearby = true;
+                    break;
+                }
+            }
+        }
+
+        if (playerNearby)
+        {
+            args[3] = power;
+        }
+        else
+        {
+            args[3] = 0;
+        }
+    }
+}
+
+class SeriousEffectsHandler : EventHandler
+{
+    bool IsTargetItem(Actor a)
+    {
+        if (!a) return false;
+
+        if (a is "Inventory")
+        {
+            return true;
+        }
+        return false;
+    }
+
+    string GetColorName(int index)
+    {
+        switch (index)
+        {
+            case 0: return "Yellow";
+            case 1: return "Cyan";
+            case 2: return "Blue";
+            case 3: return "Red";
+            case 4: return "Green";
+            case 5: return "White";
+        }
+        return "Yellow";
+    }
+
+    override void WorldThingSpawned(WorldEvent e)
+    {
+        if (!e.Thing) return;
+
+        if (IsTargetItem(e.Thing))
+        {
+            if (e.Thing is "SeriousEffectsLight") return;
+
+            CVar itemHeightCVar = CVar.GetCVar("se_item_height");
+            int baseHeight = itemHeightCVar ? itemHeightCVar.GetInt() : 12;
+
+            e.Thing.bNoGravity = true;
+            e.Thing.Vel = (0, 0, 0);
+            e.Thing.SetOrigin((e.Thing.Pos.X, e.Thing.Pos.Y, e.Thing.FloorZ + baseHeight), false);
+			
+			CVar flatSpritesCVar = CVar.GetCVar("se_flat_sprites");
+            bool useFlat = flatSpritesCVar ? flatSpritesCVar.GetBool() : true;
+
+            if (useFlat)
+            {
+                e.Thing.bFlatSprite = true;
+                e.Thing.Pitch = -90.0; 
+            }
+            else
+            {
+                e.Thing.bFlatSprite = false;
+                e.Thing.Pitch = 0.0;  
+            }
+			
+            SeriousEffectsLight lt = SeriousEffectsLight(Actor.Spawn("SeriousEffectsLight", e.Thing.Pos));
+            if (lt)
+            {
+                lt.target = e.Thing;
+                lt.args[0] = 255;
+                lt.args[1] = 255;
+                lt.args[2] = 255;
+                lt.args[3] = 0;
+            }
+        }
+    }
+
+    override void WorldTick()
+    {
+        ThinkerIterator it = ThinkerIterator.Create("Inventory");
+        Inventory mo;
+        
+		CVar enablePartsCVar = CVar.GetCVar("se_enable_particles");
+        CVar partDistCVar = CVar.GetCVar("se_part_dist");
+        CVar orbitScaleCVar = CVar.GetCVar("se_orbit_scale");
+        CVar mainColorCVar = CVar.GetCVar("se_main_color");
+        CVar weaponColorCVar = CVar.GetCVar("se_weapon_color");
+        
+        CVar rotSpeedCVar = CVar.GetCVar("se_rot_speed");
+        CVar itemHeightCVar = CVar.GetCVar("se_item_height");
+        CVar bobAmpCVar = CVar.GetCVar("se_bob_amp");
+		
+		CVar flatSpritesCVar = CVar.GetCVar("se_flat_sprites");
+        bool useFlat = flatSpritesCVar ? flatSpritesCVar.GetBool() : true;
+
+        while (mo = Inventory(it.Next()))
+        {
+            if (IsTargetItem(mo))
+            {
+                if (mo is "SeriousEffectsLight") continue;
+                if (!mo.bSpecial || mo.bDestroyed) continue;
+
+                double rSpeed = rotSpeedCVar ? rotSpeedCVar.GetFloat() : 2.5;
+                int baseHeight = itemHeightCVar ? itemHeightCVar.GetInt() : 12;
+                double bAmp = bobAmpCVar ? bobAmpCVar.GetFloat() : 3.5;
+
+                if (useFlat)
+                {
+                    mo.bFlatSprite = true;
+                    mo.Pitch = -90.0;
+                    mo.Angle += rSpeed; 
+                }
+                else
+                {
+                    mo.bFlatSprite = false;
+                    mo.Pitch = 0.0;
+                    mo.Angle += rSpeed; 
+                }
+
+                double wave = Sin(level.time * 5) * bAmp; 
+                mo.SetOrigin((mo.Pos.X, mo.Pos.Y, mo.FloorZ + baseHeight + wave), false);
+
+                if (!enablePartsCVar || !enablePartsCVar.GetBool()) continue;
+
+                double maxDist = partDistCVar ? partDistCVar.GetInt() : 400.0;
+
+                bool playerNearby = false;
+                for (int i = 0; i < MAXPLAYERS; i++)
+                {
+                    if (playeringame[i] && players[i].mo && !players[i].mo.bDestroyed)
+                    {
+                        if (mo.Distance3D(players[i].mo) < maxDist)
+                        {
+                            playerNearby = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (!playerNearby) continue;
+
+                int mainColorIdx = mainColorCVar ? mainColorCVar.GetInt() : 0;
+                int weapColorIdx = weaponColorCVar ? weaponColorCVar.GetInt() : 1;
+                string pColor = (mo is "Weapon") ? GetColorName(weapColorIdx) : GetColorName(mainColorIdx);
+
+                double scale = (orbitScaleCVar ? orbitScaleCVar.GetInt() : 100) / 100.0;
+
+                double timer1 = level.time * 10;
+                Vector3 orbit1 = (Cos(timer1) * 20 * scale, Sin(timer1) * 20 * scale, 8);
+                mo.A_SpawnParticle(pColor, SPF_FULLBRIGHT, 15, 3, 0, orbit1.X, orbit1.Y, orbit1.Z, 0, 0, 0, 0, 0, 0, 1.0, -0.07, -0.15);
+
+                double timer2 = level.time * 12;
+                Vector3 orbit2 = (Cos(timer2) * 18 * scale, 0, Sin(timer2) * 18 * scale + 8);
+                mo.A_SpawnParticle(pColor, SPF_FULLBRIGHT, 15, 3, 0, orbit2.X, orbit2.Y, orbit2.Z, 0, 0, 0, 0, 0, 0, 1.0, -0.07, -0.15);
+
+                double timer3 = level.time * 11;
+                double cosVal3 = Cos(timer3) * 19 * scale;
+                double sinVal3 = Sin(timer3) * 19 * scale;
+                Vector3 orbit3 = (cosVal3 * 0.707, sinVal3, cosVal3 * 0.707 + 8);
+                mo.A_SpawnParticle(pColor, SPF_FULLBRIGHT, 15, 3, 0, orbit3.X, orbit3.Y, orbit3.Z, 0, 0, 0, 0, 0, 0, 1.0, -0.07, -0.15);
+
+                double timer4 = level.time * 13;
+                double cosVal4 = Cos(timer4) * 19 * scale;
+                double sinVal4 = Sin(timer4) * 19 * scale;
+                Vector3 orbit4 = (cosVal4 * 0.707, -sinVal4, -cosVal4 * 0.707 + 8);
+                mo.A_SpawnParticle(pColor, SPF_FULLBRIGHT, 15, 3, 0, orbit4.X, orbit4.Y, orbit4.Z, 0, 0, 0, 0, 0, 0, 1.0, -0.07, -0.15);
+            }
+        }
+    }
+}
+
+// ==========================================
+// MADE BY FORRIXXX
+// ==========================================

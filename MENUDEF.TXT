@@ -1,0 +1,59 @@
+// ==========================================
+// MADE BY FORRIXXX
+// ==========================================
+
+// Define text mapping for color indexes used by Serious Effects particle sliders
+OptionValue "SeriousEffectsColors"
+{
+    0, "Yellow"
+    1, "Cyan"
+    2, "Blue"
+    3, "Red"
+    4, "Green"
+    5, "White"
+}
+
+// Define simple text mapping for toggle switches
+OptionValue "SeriousEffectsToggle"
+{
+    0, "Off"
+    1, "On"
+}
+
+// Create the custom mod settings layout under GZDoom's options framework
+OptionMenu "SeriousEffectsSettingsMenu"
+{
+    Title "Serious Effects Options"
+    
+    // Core Particle Settings Section
+    Option "Enable particles: ", "se_enable_particles", "SeriousEffectsToggle"
+    Slider "Particle distance", "se_part_dist", 100, 2000, 50, 0
+    Slider "Orbit scale (%)", "se_orbit_scale", 10, 300, 10, 0
+    Option "Main particle color: ", "se_main_color", "SeriousEffectsColors"
+    Option "Weapon particle color: ", "se_weapon_color", "SeriousEffectsColors"
+    
+    StaticText "" // Empty line spacer
+    
+    // Dynamic Lighting Settings Section
+    Option "Enable dynamic light: ", "se_enable_light", "SeriousEffectsToggle"
+    Slider "Light distance", "se_light_dist", 100, 2000, 50, 0
+    Slider "Light power", "se_light_power", 4, 64, 2, 0
+
+    StaticText "" // Empty line spacer
+    
+    // Physical Simulation Settings Section
+    Slider "Rotation speed", "se_rot_speed", 0.0, 10.0, 0.5, 1
+    Slider "Item height", "se_item_height", 0, 40, 2, 0
+    Slider "Bobbing amplitude", "se_bob_amp", 0.0, 10.0, 0.5, 1
+	Option "Flat sprites: ", "se_flat_sprites", "SeriousEffectsToggle" 
+}
+
+// Inject our custom sub-menu directly into the default GZDoom Options Menu list
+AddOptionMenu "OptionsMenu"
+{
+    Submenu "Serious Effects by Forrixxx", "SeriousEffectsSettingsMenu"
+}
+
+// ==========================================
+// MADE BY FORRIXXX
+// ==========================================

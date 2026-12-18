@@ -1,0 +1,46 @@
+// ==========================================
+// MADE BY FORRIXXX
+// ==========================================
+
+// ============================================================================
+// Serious Effects - Particle Configuration CVars
+// ============================================================================
+
+// Master toggle to completely enable or disable item particles
+server bool se_enable_particles = true;
+// Distance threshold (in map units) within which particles will render around items
+server int se_part_dist = 400;
+// Scale multiplier for particle orbit sizes, defined as a percentage (100 = 100%)
+server int se_orbit_scale = 100;
+// Selected index for non-weapon item particles (corresponds to SeriousEffectsColors menu)
+server int se_main_color = 0;
+// Selected index for weapon item particles (corresponds to SeriousEffectsColors menu)
+server int se_weapon_color = 2;
+
+// ============================================================================
+// Serious Effects - Dynamic Light Configuration CVars
+// ============================================================================
+
+// Master toggle to completely enable or disable item dynamic lighting
+server bool se_enable_light = true;
+// Distance threshold (in map units) within which dynamic lighting turns on
+server int se_light_dist = 400;
+// Maximum intensity/radius value for the light source when a player is nearby
+server int se_light_power = 16;
+
+// ============================================================================
+// Serious Effects - Item Movement and Physics CVars
+// ============================================================================
+
+// Speed coefficient controlling how fast items rotate along their yaw axis
+server float se_rot_speed = 2.5;
+// Base hover elevation offset (in map units) from the sector floor
+server int se_item_height = 12;
+// Maximum amplitude of the vertical bobbing/floating motion wave
+server float se_bob_amp = 3.5;
+// Toggles the display of objects as flat 3D textures.
+server bool se_flat_sprites = true; 
+
+// ==========================================
+// MADE BY FORRIXXX
+// ==========================================
